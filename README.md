@@ -1,8 +1,24 @@
 # OpenChronos
 
-**Make time visible. Start with the next thing.**
+**Make time and responsibilities understandable.**
 
-OpenChronos is an experimental, open-source accessibility project exploring visual time management and executive-function support. Its goal is to make upcoming responsibilities easier to understand without requiring a dense calendar.
+[Try the early prototype](https://arizmendichronos.github.io/openchronos/) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md)
+
+## The problem
+
+Managing everyday responsibilities increasingly means navigating disconnected calendars, reminders, email, documents, bills and productivity tools. For people experiencing executive-function difficulties or time blindness, the effort required to gather, interpret, prioritize and act on this information can contribute to executive overload. The tools intended to help can themselves become another responsibility.
+
+## Our mission
+
+OpenChronos is an open-source cognitive accessibility initiative exploring how technology can reduce that burden and support executive functioning. Rather than expecting people to adapt to conventional productivity systems, the project aims to make information and time more understandable through adaptive, low-overload interfaces.
+
+## Long-term vision
+
+Develop a unified, privacy-first system that brings information from multiple authorized sources into a common representation. An optional AI reasoning layer would help summarize obligations, identify deadlines and potential conflicts, break tasks into manageable steps, and suggest priorities grounded in the underlying information.
+
+Users should be able to review sources, correct errors, control permissions and approve consequential actions. AI is intended to support human decision-making, not replace it.
+
+The project also aims to develop reusable open-source components for time visualization, normalized responsibility data, accessible interfaces and AI-assisted planning, allowing other developers to build upon the work. Potential future platforms include web, iOS and watchOS, subject to platform constraints.
 
 ## Current prototype
 
@@ -10,17 +26,21 @@ OpenChronos is an experimental, open-source accessibility project exploring visu
 - See the nearest pending deadline as a countdown and visual urgency bar.
 - Expand the list of pending tasks when needed.
 - Complete and restore responsibilities.
-- Store entries in the browser locally when storage is available.
+- Store entries locally in the browser when storage is available.
 
 ## Try it
 
-Clone or download this repository and open `index.html` in a modern browser. No build step or external service is required. For more reliable local storage, serve the directory with `python3 -m http.server 8000` and open http://localhost:8000.
+Open the [hosted prototype](https://arizmendichronos.github.io/openchronos/) or download the repository and open `index.html` in a modern browser. No build step or external service is required. For more reliable local storage during development, serve the directory using `python3 -m http.server 8000` and open http://localhost:8000.
 
-Use fictional examples only. Browser storage is not encrypted and may be cleared. No calendar, bank, AI or email integrations are implemented yet.
+Use fictional examples only. Browser storage is not encrypted and may be cleared. Calendar, email, financial, document and AI integrations are planned, not implemented.
 
-## Project status
+## Development status
 
-Early prototype; not a stable release or clinically validated tool. Browser, accessibility and user-experience testing remain necessary. See [roadmap](ROADMAP.md) and [contributing guidelines](CONTRIBUTING.md).
+Early experimental prototype; not a stable release, clinically validated intervention or claim of accessibility compliance. Functional testing, accessibility evaluation and genuine usability feedback are next priorities. See the [roadmap](ROADMAP.md) and [first development issue](https://github.com/ArizmendiChronoS/openchronos/issues/1).
+
+## Open-source participation
+
+Contributions and constructive feedback are welcome. Use synthetic examples and never publish personal information, credentials or sensitive records in issues or pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 
