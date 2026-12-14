@@ -16,11 +16,12 @@ This roadmap supersedes the original time visualization plan without discarding 
 - [ ] Review internal experimental code for selective public release.
 
 ## Delegation and resource-efficiency research
-- [ ] Establish reproducible testing and publication workflow.
-- [ ] Define synthetic delegation benchmarks and fixed-effort baselines.
-- [ ] Compare event-driven retrieval, deterministic checks and adaptive inference under identical safety and accuracy constraints.
+- [x] Add a dependency-free repository test runner and CI workflow (review branch).
+- [x] Freeze an offline synthetic policy benchmark with deterministic-only and fixed-adapter baselines.
+- [x] Compare rules/cache/adapter preparation under shared checks using authored offline stubs.
+- [ ] Evaluate actual event-driven retrieval and model routing with independently reviewed cases; offline results do not establish these.
 - [ ] Measure signed net human time, model calls, tokens, retrieval overhead, latency and estimated cost; report negative results.
-- [ ] Compare prior work before making novelty claims. See [research agenda](docs/delegation-research.md).
+- [x] Compare a minimal core with existing orchestration and model-cascade prior work; no novelty claim. See [research agenda](docs/delegation-research.md).
 
 ## Later, only after validation
 - [ ] Reproducible model-independent core and persistent source-aware state.

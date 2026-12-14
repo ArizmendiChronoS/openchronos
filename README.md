@@ -31,6 +31,12 @@ See [historical implementation notes](docs/legacy-prototype.md) and [validation 
 
 Can external support reduce the total cognitive work of handling responsibilities, including the work created by the support system itself? This is a hypothesis, not a demonstrated treatment or clinical benefit.
 
+## Reproducible offline delegation experiment
+
+The [architecture decision](docs/delegation-architecture.md) selects a deterministic source/state core with replaceable, bounded semantic assistance. Run `node scripts/test.cjs` for dependency-free checks, `node benchmarks/delegation/run.cjs` for the frozen synthetic policy comparison, or `node examples/delegation-briefing.cjs` for one fictional prepared decision.
+
+The [offline benchmark](benchmarks/delegation/README.md) compares deterministic-only, fixed authored-adapter and adaptive rules/cache policies. It measures local software behavior; no live model, account action, measured user benefit or clinical outcome is established. PR #2 separately reviews the synthetic action lifecycle and revocation boundary.
+
 ## Participation and privacy
 
 Use fictional examples only. Do not provide credentials, real personal records, sensitive financial or health information, or identifying details in public issues or in the preview. No real account access, payment processing, or external action is enabled. Contributions and constructive usability feedback are welcome.

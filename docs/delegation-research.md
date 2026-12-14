@@ -22,4 +22,4 @@ Investigate prior work in workflow engines, agent orchestration, adaptive infere
 
 ## Acceptance
 
-An adaptive policy is useful only if it improves a measured resource or human-effort metric without violating mandatory constraints or hiding a material regression. No results are claimed yet.
+An adaptive policy is useful only if it improves a measured resource or human-effort metric without violating mandatory constraints or hiding a material regression. The [first offline policy result](../benchmarks/delegation/README.md) and [architecture decision](delegation-architecture.md) are now reproducible on this review branch. They use an authored adapter and do not establish real inference efficiency, human benefit, clinical effects or semantic generalization.
