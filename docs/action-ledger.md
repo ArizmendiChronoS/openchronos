@@ -1,0 +1,3 @@
+# Synthetic action lifecycle experiment
+
+A small deterministic, in-memory reference implementation of the proposed action policy. Run `node tests/action-ledger.test.js`. It binds authorization to a proposal revision, rejects duplicate starts and distinguishes a recorded simulation outcome from responsibility completion. It does not send messages or execute external actions. It is not yet wired into the preview. Authorization here is a state transition, not identity authentication; there is no durable audit trail, concurrency control, cancellation after authorization, or real outcome verification. Do not use for real actions. Future work should test integration, durable state and authorization revocation before considering any real execution.
