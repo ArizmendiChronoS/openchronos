@@ -8,9 +8,22 @@ OpenChronos is an independent, open-source research and engineering initiative e
 
 The research also investigates the computational cost of delegation: when to use deterministic operations, cached evidence, lightweight models or deeper reasoning, and when not to run at all. See the [delegation research agenda](docs/delegation-research.md).
 
-## Try the local notebook
+## Start here
 
-Capture a rough note, see one next action and save where you left off. The [local pilot](docs/local-pilot.md) runs on your Mac with a private notebook folder and zero model calls.
+| If you want to… | Start with |
+|---|---|
+| See the idea in a browser | Open the [public research preview](https://arizmendichronos.github.io/openchronos/research-preview.html). Under **Decide**, view the fictional source, revise the prepared reply, then execute the simulation. The equipment return stays open. |
+| Try the local notebook | Follow the [pilot setup](docs/local-pilot.md) from [PR #3](https://github.com/ArizmendiChronoS/openchronos/pull/3). Capture a rough note, save a checkpoint, then reopen to pick up where you left off. |
+| Check the evidence | Run the commands below from PR #3's branch and compare the output with the [published benchmark](benchmarks/delegation/README.md). |
+
+```sh
+git clone --branch maintenance/delegation-research --single-branch https://github.com/ArizmendiChronoS/openchronos.git
+cd openchronos
+node scripts/test.cjs
+node benchmarks/delegation/run.cjs
+```
+
+The commands use Node.js 22 or newer. The hosted preview runs from the default branch. The pilot, benchmark and latest preview changes are available on the public review branch. The notebook uses a private local folder and zero model calls. The benchmark compares routing over authored fixtures, so it establishes software behavior in those scenarios.
 
 OpenChronos is the individual-scale experiment in **The Economics of Unlocked Capacity**. The test is whether support frees time and attention after accounting for checking, correction and upkeep. Businesses, industries, cities and economies pose related questions about their own bottlenecks, costs and outcomes. Each scale requires its own evidence.
 
