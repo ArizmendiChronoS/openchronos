@@ -13,15 +13,16 @@ The priority is to validate a useful cognitive accessibility experience, not max
 
 ## 0.2 — Reusable time and responsibility engine
 
-- Separate calendar calculations from presentation.
-- Add automated tests and accessible alternative views.
-- Define a normalized responsibility model with due dates, source provenance, status and user corrections.
+- [x] Separate calendar-day calculations from presentation.
+- [x] Add 15 automated engine regression tests.
+- [x] Define an initial normalized responsibility model with due dates, source provenance and status.
+- [ ] Add user corrections, alternative visual representations and browser-level tests.
 - Implement privacy-conscious local import/export using synthetic examples.
 
 ## 0.3 — Multi-source integration proof of concept
 
 - Establish a source adapter interface and permission boundaries.
-- Demonstrate normalization and deduplication using synthetic calendar, reminder and document data.
+- [x] Demonstrate normalized synthetic calendar, reminder and document records in one view; engine tests cover exact-source deduplication.
 - Preserve source references, distinguish uncertainty and allow corrections.
 - Design revocable permissions before connecting real accounts.
 
