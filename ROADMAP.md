@@ -2,6 +2,13 @@
 
 This roadmap supersedes the original time visualization plan without discarding its implementation. [Historical roadmap](docs/legacy-roadmap.md).
 
+## Daily-use pilot
+
+- [x] Build a local notebook with quick capture, one next action, waiting and optional work, and a recovery note.
+- [x] Test local persistence, stale edits, and date boundaries with fictional responsibilities.
+- [ ] Compare use against the existing everyday routine and identify where the tool adds work.
+- [ ] Evaluate selective AI assistance on an independently reviewed preparation task.
+
 ## Research preview (current)
 - [x] Preserve original public time visualization experiment and source code.
 - [x] Document the external executive-support concept, research rationale, and proposed operating protocol.

@@ -8,6 +8,12 @@ OpenChronos is an independent, open-source research and engineering initiative e
 
 The research also investigates the computational cost of delegation: when to use deterministic operations, cached evidence, lightweight models or deeper reasoning, and when not to run at all. See the [delegation research agenda](docs/delegation-research.md).
 
+## Try the local notebook
+
+Capture a rough note, see one next action and save where you left off. The [local pilot](docs/local-pilot.md) runs on your Mac with a private notebook folder and zero model calls.
+
+OpenChronos is the individual-scale experiment in **The Economics of Unlocked Capacity**. The test is whether support frees time and attention after accounting for checking, correction and upkeep. Businesses, industries, cities and economies pose related questions about their own bottlenecks, costs and outcomes. Each scale requires its own evidence.
+
 ## The idea
 
 Instead of asking people to administer another productivity system, explore whether software can interpret information, preserve context, prepare decisions, monitor changes, support recovery, and discover useful opportunities. The person remains the decision-maker.
