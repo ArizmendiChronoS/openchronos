@@ -30,6 +30,8 @@ The project also aims to develop reusable open-source components for time visual
 - Group deadlines into overdue, today, next 7 days, 8–30 days and later.
 - Load fictional calendar, reminder and document records into one view with source labels.
 - Choose a local focus plan containing one, two or three responsibilities, with a deadline-based explanation.
+- Explore the next 30 days as a linear or circular timeline, with an equivalent day selector and text list.
+- Preview and confirm bounded fictional JSON imports from calendar, reminder, document and bill sources; conflicting records are rejected.
 - Experiment with AI planning by manually copying a fictional-data prompt and reviewing a validated JSON response. No automatic transmission or external actions occur.
 
 ## Try it
@@ -43,6 +45,14 @@ Use fictional examples only. Browser storage is not encrypted and may be cleared
 `src/engine.js` provides validated date-only calculations, time horizons, source-aware responsibility normalization, exact-source deduplication and conflict detection. The application uses this engine. It deliberately does not silently merge records from distinct sources.
 
 Run the regression suite with `node tests/engine.test.js` (no package installation required). All 15 engine test cases passed when executed against the engine functions in a JavaScript runtime during development. `src/planner.js` adds a local deadline-based focus plan and a manual example-only AI exchange with reference validation. Run `node tests/planner.test.js` to reproduce its 14 test cases, which passed in a JavaScript runtime during development. The tests validate response structure and source linkage, not the factual quality of AI-generated suggestions. Browser and assistive-technology tests remain pending.
+
+## Visualization, import and server-side experiments
+
+- `src/views.js` supplies reusable 30-day timeline and circular coordinates.
+- `src/imports.js` accepts version 1 fictional JSON bundles. A bundle requires `version: 1`, `fictional: true`, and `records` (1–100 entries with `kind`, `sourceId`, `title`, `dueDate` and optional `status`). Supported kinds: calendar, reminder, document, bill. The interface requires preview and confirmation. Imported records are excluded from AI exchange.
+- `server/ai-demo.js` is an optional server-side Responses API adapter for a fixed synthetic dataset. It is not hosted, is not called by GitHub Pages, and does not accept user records. See [AI architecture and security](docs/ai-architecture.md).
+
+Run `node tests/views-imports.test.js` and `node tests/ai-demo.test.js` in addition to the existing two suites. All 50 test cases passed in a JavaScript test runtime using the published modules, with mock network responses and a mocked timeout signal for the backend suite. No live AI request, network timeout test or browser accessibility audit has been performed.
 
 ## Development status
 
