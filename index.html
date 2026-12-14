@@ -4,10 +4,27 @@
 <title>OpenChronos — experimental visual time</title>
 <style>
 :root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}*{box-sizing:border-box}body{max-width:44rem;margin:auto;padding:1.25rem}h1{margin:0}h2{font-size:1.2rem}section,form{border:1px solid #888;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.6rem 0}input,button,select,textarea{font:inherit;border:1px solid #888;border-radius:.5rem;padding:.7rem;max-width:100%}input,textarea{width:100%}textarea{min-height:8rem;resize:vertical}select{max-width:100%}.suggestion{border-left:3px solid #008f83;padding-left:.8rem;margin:1rem 0}.suggestion p{margin:.4rem 0}button{cursor:pointer;margin:.5rem .3rem .5rem 0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #008f83;outline-offset:3px}.distance{font-size:2.5rem;font-weight:700;line-height:1.15}.track{height:12px;border:1px solid #888;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#008f83}li{margin:.75rem 0;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}small{display:block}.group h3{font-size:1rem;margin-bottom:0}.group ul{padding-left:1.25rem}#horizon:empty{display:none}button.primary{font-weight:700}.time-chart{width:100%;max-width:32rem;display:block;margin:1rem auto}.time-chart text{fill:currentColor;font:12px system-ui}.time-chart .line{stroke:currentColor;stroke-opacity:.55;fill:none}.time-chart .dot{fill:#008f83;stroke:currentColor;stroke-width:1}.time-chart .selected{stroke:currentColor;stroke-width:3;fill:none}#view-day{width:100%}
+
+:root{--accent:#006b62;--panel:#f7faf9;--ink:#172b2a;--muted:#475b59;--border:#9aa9a7}
+@media(prefers-color-scheme:dark){:root{--accent:#72ddd0;--panel:#172725;--ink:#eef8f5;--muted:#bbcfc9;--border:#708986}}
+body{color:var(--ink);padding:clamp(.85rem,4vw,1.5rem);overflow-wrap:anywhere}
+header{padding:.4rem 0 0}header h1{font-size:clamp(1.75rem,6vw,2.25rem);letter-spacing:-.035em}header p{margin:.3rem 0}#today{color:var(--muted)}
+section,form{border-color:var(--border);background:var(--panel)}h2{margin-top:0}
+button,input,select,textarea{min-height:44px;max-width:100%;color:inherit;background:Canvas;border-color:var(--border)}
+button{white-space:normal;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button.primary,#complete-next{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+@media(prefers-color-scheme:dark){button.primary,#complete-next{color:#102523}}
+button:disabled{opacity:.55;cursor:default}
+small{color:var(--muted)}.fill,.time-chart .dot{background:var(--accent);fill:var(--accent)}.suggestion{border-color:var(--accent)}
+summary{min-height:44px;padding:.55rem .2rem;margin:.5rem 0}details{border-top:1px solid var(--border)}
+#next .distance{color:var(--accent)}.skip{position:absolute;left:.5rem;top:-100px}.skip:focus{top:.5rem;background:Canvas;padding:.5rem;z-index:2}
+#status{min-height:1.5em}#storage-warning{border:2px solid var(--border);padding:.75rem}
+@media(max-width:480px){section,form{padding:.85rem}#complete-next,#form button.primary{width:100%;margin-right:0}input[type=date]{min-width:0}textarea{min-width:0}}
 </style></head>
-<body><header><h1>OpenChronos</h1><p>Make time visible. Start with the next thing.</p><p id="today"></p></header>
-<main><section><h2>Next responsibility</h2><div id="next"></div><button id="complete-next" hidden>Complete next responsibility</button></section>
-<section aria-labelledby="focus-heading"><h2 id="focus-heading">Your focus plan</h2><label for="focus-limit">How many suggestions?</label><select id="focus-limit"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select><div id="focus-plan"></div><small id="focus-note"></small></section>
+<body><a class="skip" href="#main">Skip to responsibilities</a><header><h1>OpenChronos</h1><p>Make time visible. Start with the next thing.</p><p id="today"></p></header>
+<main id="main" tabindex="-1"><p id="storage-warning" role="alert" hidden></p><noscript><p>OpenChronos requires JavaScript for the interactive prototype.</p></noscript><section><h2>Next responsibility</h2><div id="next"></div><button id="complete-next" hidden>Complete next responsibility</button></section>
+<details><summary>Focus planning options</summary><section aria-labelledby="focus-heading"><h2 id="focus-heading">Your focus plan</h2><label for="focus-limit">How many suggestions?</label><select id="focus-limit"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select><div id="focus-plan"></div><small id="focus-note"></small></section></details>
 <details id="overview"><summary>Upcoming responsibilities (<span id="count">0</span>)</summary><div id="horizon"></div></details>
 <details id="visual-details"><summary>Explore the next 30 days</summary>
 <p>Compare the same responsibilities on a straight timeline or a circular view. Select a day to see its responsibilities. Overdue and later items remain separate.</p>
@@ -16,7 +33,7 @@
 <label for="view-day">Day or group to explore</label><select id="view-day"></select>
 <div id="view-results"></div></details>
 <form id="form"><h2>Add a responsibility</h2><label for="name">What needs to happen?</label><input id="name" required maxlength="120" placeholder="Return library book"><label for="date">Due date</label><input type="date" id="date" required><button type="submit" class="primary">Add responsibility</button></form>
-<section><h2>Explore with examples</h2><p>Load fictional responsibilities from three simulated sources. No accounts are connected.</p><button id="demo">Load example data</button><button id="clear-demo">Remove examples</button></section>
+<details open id="examples"><summary>Explore with examples</summary><section><h2>Try fictional data</h2><p>Load fictional responsibilities from three simulated sources. No accounts are connected.</p><button id="demo">Load example data</button><button id="clear-demo">Remove examples</button></section></details>
 <details><summary>Import fictional information from multiple sources</summary>
 <p>Paste a version 1 JSON bundle. Preview before adding. Existing entries are preserved; conflicting records are rejected rather than overwritten. Imports stay in the browser and are excluded from the AI prompt.</p>
 <button type="button" id="sample-import">Fill with sample bundle</button>
@@ -32,7 +49,7 @@
 <button id="review-ai" type="button">Review suggestions</button>
 <p id="ai-status" role="status"></p><div id="ai-plan"></div>
 </details>
-<details><summary>Completed responsibilities</summary><ul id="archive"></ul></details>
+<details id="completed-details"><summary>Completed responsibilities</summary><ul id="archive"></ul></details>
 <p id="status" role="status"></p><p><small>Experimental prototype. Browser storage is not encrypted and may be cleared. Use fictional data only. No AI service or external account is connected. The optional AI experiment uses only manually exchanged fictional examples. Not a medical tool.</small></p></main>
 <script src="src/engine.js"></script>
 <script src="src/planner.js"></script>
@@ -41,15 +58,15 @@
 <script>
 "use strict";
 const E=window.OpenChronosEngine,P=window.OpenChronosPlanner,V=window.OpenChronosViews,I=window.OpenChronosImports,$=id=>document.getElementById(id),key="openchronos.records.v2";
-let records=[],promptContext=null,promptLimit=1,lastRenderedDate="",viewData=null,importSnapshot=null;
+let records=[],promptContext=null,promptLimit=1,lastRenderedDate="",viewData=null,importSnapshot=null,storageBlocked=false;
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function report(s){$("status").textContent=s}
-function save(){try{localStorage.setItem(key,JSON.stringify(records));return true}catch{return false}}
+function save(){if(storageBlocked)return false;try{localStorage.setItem(key,JSON.stringify(records));return true}catch{return false}}
 function reportSaved(s){report(s+(save()?"":" Changes are saved for this session only."))}
-function validRecords(raw){if(!Array.isArray(raw))return [];const valid=[];for(const r of raw){try{valid.push(E.normalize(r))}catch{}}return E.merge(valid)}
-try{const stored=localStorage.getItem(key);if(stored!==null){records=validRecords(JSON.parse(stored))}else{const old=JSON.parse(localStorage.getItem("openchronos.tasks.v1")||"[]");if(Array.isArray(old))records=validRecords(old.map((r,i)=>({title:r?.name,dueDate:r?.date,status:r?.done?"completed":"pending",source:"manual",sourceId:"legacy-"+i})))}}catch{report("Saved data could not be loaded. Existing storage has not been changed.")}
+function validRecords(raw){if(!Array.isArray(raw))throw Error("Invalid stored records");return E.merge(raw)}
+try{const stored=localStorage.getItem(key);if(stored!==null){records=validRecords(JSON.parse(stored))}else{const old=JSON.parse(localStorage.getItem("openchronos.tasks.v1")||"[]");if(!Array.isArray(old))throw Error("Invalid legacy records");records=validRecords(old.map((r,i)=>({title:r?.name,dueDate:r?.date,status:r?.done?"completed":"pending",source:"manual",sourceId:"legacy-"+i})))}}catch{storageBlocked=true;$("storage-warning").hidden=false;$("storage-warning").textContent="Saved records could not be read. This session will not overwrite your existing storage. Any changes in this session will not persist."}
 const names={overdue:"Overdue",today:"Today",next7:"Next 7 days",next30:"8–30 days",later:"Later"};
-function change(id,status){records=records.map(r=>r.id===id?{...r,status}:r);render();reportSaved(status==="completed"?"Responsibility completed.":"Responsibility restored.");$("overview").querySelector("summary").focus()}
+function change(id,status){records=records.map(r=>r.id===id?{...r,status}:r);render();reportSaved(status==="completed"?"Responsibility completed.":"Responsibility restored.");$(status==="pending"?"completed-details":"overview").querySelector("summary").focus()}
 function item(r,completed){const li=node("li",r.title);li.append(node("small",(completed?r.dueDate:E.distanceLabel(r.days)+" · "+r.dueDate)+" · "+r.source));const b=node("button",completed?"Restore":"Complete");b.type="button";b.setAttribute("aria-label",(completed?"Restore ":"Complete ")+r.title);b.onclick=()=>change(r.id,completed?"pending":"completed");li.append(b);return li}
 function displaySuggestions(target,suggestions){
  const panel=$(target);panel.replaceChildren();
@@ -101,7 +118,7 @@ function drawVisual(){
 function invalidateImport(){importSnapshot=null;$("apply-import").disabled=true;$("import-preview").replaceChildren();$("import-status").textContent=""}
 function render(){
  $("today").textContent=new Date().toLocaleDateString(undefined,{dateStyle:"full"});
- const groups=E.group(records),pending=Object.values(groups).flat();lastRenderedDate=E.localDate();renderPlan(groups);renderVisual(groups);invalidateImport();
+ const reference=E.localDate(),groups=E.group(records,reference),pending=Object.values(groups).flat();lastRenderedDate=reference;renderPlan(groups);renderVisual(groups);invalidateImport();
  $("count").textContent=pending.length;$("next").replaceChildren();$("horizon").replaceChildren();$("archive").replaceChildren();$("complete-next").hidden=!pending.length;
  if(pending.length){const t=pending[0],track=node("div","","track"),fill=node("div","","fill");track.setAttribute("aria-hidden","true");fill.style.width=(E.urgency(t.days)*100)+"%";track.append(fill);$("next").append(node("div",E.distanceLabel(t.days),"distance"),node("p",t.title),node("small",t.dueDate+" · "+t.source),track,node("small","A fuller bar means a closer deadline within 30 days."));$("complete-next").onclick=()=>change(t.id,"completed")}
  else $("next").append(node("p","Nothing scheduled. Add one responsibility or try examples."));
