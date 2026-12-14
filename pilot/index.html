@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenChronos · What’s next</title>
+  <link rel="stylesheet" href="/pilot.css">
+  <script src="/pilot.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand">OpenChronos</span>
+      <time id="today"></time>
+    </header>
+    <section class="focus" aria-labelledby="focus-heading">
+      <h1 id="focus-heading" tabindex="-1">What’s next</h1>
+      <p id="deadline" class="deadline" hidden></p>
+      <p id="next-step" class="next-step">Opening your notebook…</p>
+      <p id="checkpoint" class="checkpoint" hidden></p>
+      <div id="focus-buttons" class="actions" hidden>
+        <button id="done" class="primary" type="button">Done</button>
+        <button id="edit-focus" type="button">Revise or leave a note</button>
+        <button id="later" type="button">Tomorrow</button>
+      </div>
+      <details id="source-details" hidden>
+        <summary>Original note</summary>
+        <p id="original"></p>
+      </details>
+    </section>
+
+    <form id="capture">
+      <label for="thought">What’s on your mind?</label>
+      <textarea id="thought" maxlength="6000" rows="3" placeholder="Return library books by tomorrow"></textarea>
+      <div class="capture-footer">
+        <small>One thought per line. A date is optional.</small>
+        <button id="capture-button" class="primary" type="submit" disabled>Remember this</button>
+      </div>
+    </form>
+    <div class="feedback">
+      <p id="message" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+      <button id="undo" type="button" hidden>Undo done</button>
+      <button id="refresh" type="button" hidden>Refresh notebook</button>
+    </div>
+
+    <details id="notebook-list">
+      <summary id="list-heading">Notebook</summary>
+      <div id="groups"></div>
+      <button id="export" type="button" disabled>Export a copy</button>
+    </details>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="edit">
+      <h2 id="editor-heading">Revise this responsibility</h2>
+      <label for="title">Responsibility</label>
+      <input id="title" required maxlength="600">
+      <label for="step">Smaller next step</label>
+      <input id="step" maxlength="320" placeholder="Find the library card">
+      <label for="note">Where I left off</label>
+      <textarea id="note" rows="2" maxlength="320"></textarea>
+      <label for="due">Due date</label>
+      <input id="due" type="date">
+      <label for="status">Status</label>
+      <select id="status">
+        <option value="active">To do</option>
+        <option value="waiting">Waiting on something</option>
+        <option value="optional">Optional</option>
+        <option value="done" hidden>Done</option>
+      </select>
+      <div id="review" hidden>
+        <label for="review-date">Check back on</label>
+        <input id="review-date" type="date">
+      </div>
+      <p id="edit-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="primary" type="submit">Save</button>
+        <button id="cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

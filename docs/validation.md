@@ -34,3 +34,7 @@ Ask consenting testers which view was clearest, whether they could identify the 
 ## Release gate
 
 Resolve critical functional or accessibility issues, record actual test outcomes and obtain maintainer approval before tagging a first public preview release. A successful static deployment is not equivalent to a validated release.
+
+## Offline policy comparison
+
+`node scripts/test.cjs` runs every dependency-free suite on this branch. `node tests/delegation.test.js` checks preparation boundaries and the frozen benchmark. `node benchmarks/delegation/run.cjs` prints per-step outputs, source bytes, local timings and explicit human-time assumptions. It makes no model calls. See [protocol](../benchmarks/delegation/PROTOCOL.md) for definitions and limits. Browser/assistive-technology checks remain separate.
