@@ -3,14 +3,27 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenChronos — experimental visual time</title>
 <style>
-:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}*{box-sizing:border-box}body{max-width:44rem;margin:auto;padding:1.25rem}h1{margin:0}h2{font-size:1.2rem}section,form{border:1px solid #888;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.6rem 0}input,button,select,textarea{font:inherit;border:1px solid #888;border-radius:.5rem;padding:.7rem;max-width:100%}input,textarea{width:100%}textarea{min-height:8rem;resize:vertical}select{max-width:100%}.suggestion{border-left:3px solid #008f83;padding-left:.8rem;margin:1rem 0}.suggestion p{margin:.4rem 0}button{cursor:pointer;margin:.5rem .3rem .5rem 0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #008f83;outline-offset:3px}.distance{font-size:2.5rem;font-weight:700;line-height:1.15}.track{height:12px;border:1px solid #888;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#008f83}li{margin:.75rem 0;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}small{display:block}.group h3{font-size:1rem;margin-bottom:0}.group ul{padding-left:1.25rem}#horizon:empty{display:none}button.primary{font-weight:700}
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}*{box-sizing:border-box}body{max-width:44rem;margin:auto;padding:1.25rem}h1{margin:0}h2{font-size:1.2rem}section,form{border:1px solid #888;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.6rem 0}input,button,select,textarea{font:inherit;border:1px solid #888;border-radius:.5rem;padding:.7rem;max-width:100%}input,textarea{width:100%}textarea{min-height:8rem;resize:vertical}select{max-width:100%}.suggestion{border-left:3px solid #008f83;padding-left:.8rem;margin:1rem 0}.suggestion p{margin:.4rem 0}button{cursor:pointer;margin:.5rem .3rem .5rem 0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #008f83;outline-offset:3px}.distance{font-size:2.5rem;font-weight:700;line-height:1.15}.track{height:12px;border:1px solid #888;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#008f83}li{margin:.75rem 0;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}small{display:block}.group h3{font-size:1rem;margin-bottom:0}.group ul{padding-left:1.25rem}#horizon:empty{display:none}button.primary{font-weight:700}.time-chart{width:100%;max-width:32rem;display:block;margin:1rem auto}.time-chart text{fill:currentColor;font:12px system-ui}.time-chart .line{stroke:currentColor;stroke-opacity:.55;fill:none}.time-chart .dot{fill:#008f83;stroke:currentColor;stroke-width:1}.time-chart .selected{stroke:currentColor;stroke-width:3;fill:none}#view-day{width:100%}
 </style></head>
 <body><header><h1>OpenChronos</h1><p>Make time visible. Start with the next thing.</p><p id="today"></p></header>
 <main><section><h2>Next responsibility</h2><div id="next"></div><button id="complete-next" hidden>Complete next responsibility</button></section>
 <section aria-labelledby="focus-heading"><h2 id="focus-heading">Your focus plan</h2><label for="focus-limit">How many suggestions?</label><select id="focus-limit"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select><div id="focus-plan"></div><small id="focus-note"></small></section>
 <details id="overview"><summary>Upcoming responsibilities (<span id="count">0</span>)</summary><div id="horizon"></div></details>
+<details id="visual-details"><summary>Explore the next 30 days</summary>
+<p>Compare the same responsibilities on a straight timeline or a circular view. Select a day to see its responsibilities. Overdue and later items remain separate.</p>
+<label for="view-mode">Time view</label><select id="view-mode"><option value="linear">Linear</option><option value="ring">Circular</option></select>
+<svg id="time-chart" class="time-chart" aria-hidden="true"></svg>
+<label for="view-day">Day or group to explore</label><select id="view-day"></select>
+<div id="view-results"></div></details>
 <form id="form"><h2>Add a responsibility</h2><label for="name">What needs to happen?</label><input id="name" required maxlength="120" placeholder="Return library book"><label for="date">Due date</label><input type="date" id="date" required><button type="submit" class="primary">Add responsibility</button></form>
 <section><h2>Explore with examples</h2><p>Load fictional responsibilities from three simulated sources. No accounts are connected.</p><button id="demo">Load example data</button><button id="clear-demo">Remove examples</button></section>
+<details><summary>Import fictional information from multiple sources</summary>
+<p>Paste a version 1 JSON bundle. Preview before adding. Existing entries are preserved; conflicting records are rejected rather than overwritten. Imports stay in the browser and are excluded from the AI prompt.</p>
+<button type="button" id="sample-import">Fill with sample bundle</button>
+<label for="import-json">Fictional JSON bundle</label><textarea id="import-json" maxlength="100000"></textarea>
+<label><input style="width:auto" type="checkbox" id="fictional-confirm"> I confirm this contains fictional examples only.</label>
+<button type="button" id="preview-import">Preview import</button><button type="button" id="apply-import" disabled>Add previewed records</button>
+<p id="import-status" role="status"></p><ul id="import-preview"></ul></details>
 <details><summary>Experimental AI planning (fictional examples only)</summary>
 <p>Try AI-assisted planning manually. OpenChronos does not send anything to an AI service. Generate a prompt, review it, and optionally copy it into an AI assistant. Paste the JSON response here for review. Suggestions are not verified for correctness and never change your responsibilities automatically.</p>
 <button id="make-prompt" type="button">Generate example prompt</button>
@@ -23,10 +36,12 @@
 <p id="status" role="status"></p><p><small>Experimental prototype. Browser storage is not encrypted and may be cleared. Use fictional data only. No AI service or external account is connected. The optional AI experiment uses only manually exchanged fictional examples. Not a medical tool.</small></p></main>
 <script src="src/engine.js"></script>
 <script src="src/planner.js"></script>
+<script src="src/views.js"></script>
+<script src="src/imports.js"></script>
 <script>
 "use strict";
-const E=window.OpenChronosEngine,P=window.OpenChronosPlanner,$=id=>document.getElementById(id),key="openchronos.records.v2";
-let records=[],promptContext=null,promptLimit=1,lastRenderedDate="";
+const E=window.OpenChronosEngine,P=window.OpenChronosPlanner,V=window.OpenChronosViews,I=window.OpenChronosImports,$=id=>document.getElementById(id),key="openchronos.records.v2";
+let records=[],promptContext=null,promptLimit=1,lastRenderedDate="",viewData=null,importSnapshot=null;
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function report(s){$("status").textContent=s}
 function save(){try{localStorage.setItem(key,JSON.stringify(records));return true}catch{return false}}
@@ -52,9 +67,41 @@ function renderPlan(groups){
   promptContext=null;$("ai-prompt").value="";$("ai-response").value="";$("ai-plan").replaceChildren();$("ai-status").textContent="Example records changed. Generate a new prompt before reviewing suggestions.";
  }
 }
+function svgEl(tag,attrs,text){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));if(text!==undefined)el.textContent=text;return el}
+function renderVisual(groups){
+ viewData=V.timeline(groups);
+ const selected=$("view-day").value||"0",options=[["overdue","Overdue ("+viewData.overdue.length+")"],...viewData.days.map(d=>[String(d.day),E.distanceLabel(d.day)+" ("+d.records.length+")"]),["later","Beyond 30 days ("+viewData.later.length+")"]];
+ $("view-day").replaceChildren(...options.map(([value,label])=>{const o=node("option",label);o.value=value;return o}));
+ $("view-day").value=selected;
+ drawVisual();
+}
+function drawVisual(){
+ if(!viewData)return;
+ const svg=$("time-chart"),selection=$("view-day").value,mode=$("view-mode").value;svg.replaceChildren();
+ if(mode==="ring"){
+  svg.setAttribute("viewBox","0 0 240 240");
+  svg.append(svgEl("circle",{cx:120,cy:120,r:80,class:"line"}),svgEl("text",{x:120,y:116,"text-anchor":"middle"},"Next 30 days"),svgEl("text",{x:120,y:134,"text-anchor":"middle"},"Clockwise from today"));
+  for(const d of viewData.days){const p=V.point(d.day),x=120+p.x,y=120+p.y;
+   svg.append(svgEl("circle",{cx:x,cy:y,r:d.records.length?Math.min(8,4+d.records.length):2,class:d.records.length?"dot":"line"}));
+   if(selection===String(d.day))svg.append(svgEl("circle",{cx:x,cy:y,r:11,class:"selected"}));
+   if([0,7,14,21,28].includes(d.day)){const t=V.point(d.day,104);svg.append(svgEl("text",{x:120+t.x,y:124+t.y,"text-anchor":"middle"},d.day===0?"0":"+"+d.day))}
+  }
+ }else{
+  svg.setAttribute("viewBox","0 0 340 105");svg.append(svgEl("line",{x1:20,y1:56,x2:320,y2:56,class:"line"}));
+  for(const d of viewData.days){const x=20+d.day*10;
+   svg.append(svgEl("circle",{cx:x,cy:56,r:d.records.length?Math.min(5,2+d.records.length):1.5,class:d.records.length?"dot":"line"}));
+   if(selection===String(d.day))svg.append(svgEl("circle",{cx:x,cy:56,r:7,class:"selected"}));
+   if([0,7,14,21,30].includes(d.day))svg.append(svgEl("text",{x,y:82,"text-anchor":"middle"},d.day===0?"Today":"+"+d.day));
+  }
+ }
+ const rs=selection==="overdue"?viewData.overdue:selection==="later"?viewData.later:viewData.days[Number(selection)]?.records||[];
+ const panel=$("view-results");panel.replaceChildren(node("p",rs.length+" pending "+(rs.length===1?"responsibility":"responsibilities")+" in this selection."));
+ if(rs.length){const ul=node("ul","");for(const r of rs){const li=node("li",r.title);li.append(node("small",r.dueDate+" · "+r.source));ul.append(li)}panel.append(ul)}
+}
+function invalidateImport(){importSnapshot=null;$("apply-import").disabled=true;$("import-preview").replaceChildren();$("import-status").textContent=""}
 function render(){
  $("today").textContent=new Date().toLocaleDateString(undefined,{dateStyle:"full"});
- const groups=E.group(records),pending=Object.values(groups).flat();lastRenderedDate=E.localDate();renderPlan(groups);
+ const groups=E.group(records),pending=Object.values(groups).flat();lastRenderedDate=E.localDate();renderPlan(groups);renderVisual(groups);invalidateImport();
  $("count").textContent=pending.length;$("next").replaceChildren();$("horizon").replaceChildren();$("archive").replaceChildren();$("complete-next").hidden=!pending.length;
  if(pending.length){const t=pending[0],track=node("div","","track"),fill=node("div","","fill");track.setAttribute("aria-hidden","true");fill.style.width=(E.urgency(t.days)*100)+"%";track.append(fill);$("next").append(node("div",E.distanceLabel(t.days),"distance"),node("p",t.title),node("small",t.dueDate+" · "+t.source),track,node("small","A fuller bar means a closer deadline within 30 days."));$("complete-next").onclick=()=>change(t.id,"completed")}
  else $("next").append(node("p","Nothing scheduled. Add one responsibility or try examples."));
@@ -67,6 +114,17 @@ $("form").onsubmit=e=>{e.preventDefault();try{const id=typeof crypto!=="undefine
 $("demo").onclick=()=>{const demo=[{title:"Return a library book",source:"example-reminder",sourceId:"1",dueDate:relativeDate(0)},{title:"Prepare for a fictional appointment",source:"example-calendar",sourceId:"2",dueDate:relativeDate(3)},{title:"Review a fictional document",source:"example-document",sourceId:"3",dueDate:relativeDate(12)}];try{const ids=new Set(records.map(r=>r.id));records=E.merge([...records,...demo.filter(r=>!ids.has(E.normalize(r).id))]);render();reportSaved("Example data loaded. No external source was accessed.")}catch{report("Could not load example data.")}};
 $("clear-demo").onclick=()=>{records=records.filter(r=>!["example-reminder","example-calendar","example-document"].includes(r.source));render();reportSaved("Example data removed.")};
 $("focus-limit").onchange=()=>renderPlan(E.group(records));
+$("view-mode").onchange=drawVisual;$("view-day").onchange=drawVisual;
+$("import-json").oninput=invalidateImport;$("fictional-confirm").onchange=invalidateImport;
+$("sample-import").onclick=()=>{
+ $("import-json").value=JSON.stringify({version:1,fictional:true,records:[{kind:"calendar",sourceId:"demo-appointment",title:"Fictional appointment",dueDate:relativeDate(4)},{kind:"bill",sourceId:"demo-bill",title:"Fictional bill deadline",dueDate:relativeDate(10)}]},null,2);$("fictional-confirm").checked=false;invalidateImport()
+};
+$("preview-import").onclick=()=>{
+ invalidateImport();try{if(!$("fictional-confirm").checked)throw Error("Confirm the bundle contains fictional data.");const raw=$("import-json").value,result=I.preview(records,raw);importSnapshot={raw,records:JSON.stringify(records)};for(const r of result.incoming)$("import-preview").append(node("li",r.title+" · "+r.dueDate+" · "+r.source));$("import-status").textContent=result.added+" new records; "+result.duplicates+" identical existing records."; $("apply-import").disabled=result.added===0}catch(e){$("import-status").textContent=e.message}
+};
+$("apply-import").onclick=()=>{
+ try{if(!importSnapshot||!$("fictional-confirm").checked||importSnapshot.raw!==$("import-json").value||importSnapshot.records!==JSON.stringify(records))throw Error("Preview again before importing.");const result=I.preview(records,importSnapshot.raw);records=result.merged;render();reportSaved(result.added+" fictional records added.");$("import-status").textContent=result.added+" fictional records added."}catch(e){invalidateImport();$("import-status").textContent=e.message}
+};
 $("make-prompt").onclick=()=>{
  try{
   const context=P.demoContext(E.group(records)),limit=focusLimit();
