@@ -2,7 +2,7 @@
 
 **Make time and responsibilities understandable.**
 
-[Try the early prototype](https://arizmendichronos.github.io/openchronos/) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md)
+[Try the early prototype](https://arizmendichronos.github.io/openchronos/) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md) | [Validation checklist](docs/validation.md) | [Changelog](CHANGELOG.md)
 
 ## The problem
 
@@ -53,6 +53,10 @@ Run the regression suite with `node tests/engine.test.js` (no package installati
 - `server/ai-demo.js` is an optional server-side Responses API adapter for a fixed synthetic dataset. It is not hosted, is not called by GitHub Pages, and does not accept user records. See [AI architecture and security](docs/ai-architecture.md).
 
 Run `node tests/views-imports.test.js` and `node tests/ai-demo.test.js` in addition to the existing two suites. All 50 test cases passed in a JavaScript test runtime using the published modules, with mock network responses and a mocked timeout signal for the backend suite. No live AI request, network timeout test or browser accessibility audit has been performed.
+
+## Mobile and release validation
+
+The interface now uses progressive disclosure, larger touch targets, visible focus styles and safeguards for unreadable browser storage. Run `node tests/ui-contract.test.js` for a simulated DOM interaction scenario. The scenario passed in the development runtime alongside the 50 core test cases. A separate Playwright mobile Chromium test has been authored but not yet run. See [validation checklist](docs/validation.md) for reproducible instructions and the [unreleased changelog](CHANGELOG.md).
 
 ## Development status
 
