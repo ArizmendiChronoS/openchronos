@@ -18,6 +18,12 @@ function testLedger(create){
  test("recorded outcome cannot be overwritten",()=>{const l=fixture();l.authorize("a",1);l.beginSimulation("a",1);l.recordSimulation("a",1,"failure");throws(()=>l.recordSimulation("a",1,"success"))});
  test("returned proposal cannot be mutated",()=>{const l=fixture();eq(Object.isFrozen(l.get("a").proposal),true);eq(Object.isFrozen(l.get("a")),true)});
  test("missing provenance rejected",()=>{const l=create();throws(()=>l.prepare({id:"a",responsibilityId:"r",destination:"d",content:"c"}))});
+ test("revoked approval cannot start or be reused",()=>{const l=fixture();l.authorize("a",1);eq(l.revoke("a",1).status,"revoked");throws(()=>l.beginSimulation("a",1));throws(()=>l.authorize("a",1));throws(()=>l.revoke("a",1))});
+ test("unapproved proposal cannot be revoked",()=>{const l=fixture();throws(()=>l.revoke("a",1));eq(l.get("a").status,"prepared")});
+ test("stale revocation cannot affect current grant",()=>{const l=fixture();l.revise("a",1,{destination:"fictional library",content:"Check hours"});l.authorize("a",2);throws(()=>l.revoke("a",1));eq(l.get("a").status,"authorized")});
+ test("in-flight revocation preserves need for reconciliation",()=>{const l=fixture();l.authorize("a",1);l.beginSimulation("a",1);const e=l.revoke("a",1);eq(e.status,"simulating");eq(e.authorizationRevoked,true);throws(()=>l.beginSimulation("a",1));eq(l.recordSimulation("a",1,"unknown").outcome,"unknown")});
+ test("observed success after revocation is not relabeled cancelled",()=>{const l=fixture();l.authorize("a",1);l.beginSimulation("a",1);l.revoke("a",1);const e=l.recordSimulation("a",1,"success");eq(e.outcome,"success");eq(e.authorizationRevoked,true);throws(()=>l.revoke("a",1))});
+ test("unknown action revocation fails",()=>throws(()=>create().revoke("missing",1)));
  return results;
 }
 const results=testLedger(create);
