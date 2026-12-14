@@ -28,8 +28,12 @@ The priority is to validate a useful cognitive accessibility experience, not max
 
 ## 0.4 — Optional AI-assisted planning
 
-- Evaluate AI summarization, task extraction and prioritization against synthetic test cases.
-- Ground recommendations in source records and expose uncertainty.
+- [x] Implement a deterministic, deadline-based focus plan with a one-to-three suggestion limit.
+- [x] Add a manual fictional-data prompt and response-validation experiment with 14 automated tests.
+- [ ] Evaluate actual AI-generated suggestion quality, including incorrect or misleading advice, against synthetic test cases.
+- [ ] Build an optional, secure server-side AI provider adapter; no API keys in browser code.
+- [x] Validate references to known fictional records and preserve original titles and dates.
+- [ ] Evaluate whether AI-generated explanations are factually grounded and communicate uncertainty.
 - Obtain explicit consent before transmitting information to external AI services.
 - Require user review before consequential external actions.
 - Keep a usable non-AI mode.
