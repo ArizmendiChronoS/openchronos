@@ -29,18 +29,20 @@ The project also aims to develop reusable open-source components for time visual
 - Store entries locally in the browser when storage is available.
 - Group deadlines into overdue, today, next 7 days, 8–30 days and later.
 - Load fictional calendar, reminder and document records into one view with source labels.
+- Choose a local focus plan containing one, two or three responsibilities, with a deadline-based explanation.
+- Experiment with AI planning by manually copying a fictional-data prompt and reviewing a validated JSON response. No automatic transmission or external actions occur.
 
 ## Try it
 
 Open the [hosted prototype](https://arizmendichronos.github.io/openchronos/) or download the repository and open `index.html` in a modern browser. No build step or external service is required. For more reliable local storage during development, serve the directory using `python3 -m http.server 8000` and open http://localhost:8000.
 
-Use fictional examples only. Browser storage is not encrypted and may be cleared. Calendar, email, financial, document and AI integrations are planned, not implemented.
+Use fictional examples only. Browser storage is not encrypted and may be cleared. Live calendar, email, financial, document and automated AI integrations are planned, not implemented. The optional manual AI experiment includes only the generated fictional examples.
 
 ## Reusable engine and tests
 
 `src/engine.js` provides validated date-only calculations, time horizons, source-aware responsibility normalization, exact-source deduplication and conflict detection. The application uses this engine. It deliberately does not silently merge records from distinct sources.
 
-Run the regression suite with `node tests/engine.test.js` (no package installation required). All 15 engine test cases passed when executed against the engine functions in a JavaScript runtime during development. Browser and assistive-technology tests remain pending.
+Run the regression suite with `node tests/engine.test.js` (no package installation required). All 15 engine test cases passed when executed against the engine functions in a JavaScript runtime during development. `src/planner.js` adds a local deadline-based focus plan and a manual example-only AI exchange with reference validation. Run `node tests/planner.test.js` to reproduce its 14 test cases, which passed in a JavaScript runtime during development. The tests validate response structure and source linkage, not the factual quality of AI-generated suggestions. Browser and assistive-technology tests remain pending.
 
 ## Development status
 
