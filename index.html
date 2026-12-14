@@ -3,20 +3,30 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenChronos — experimental visual time</title>
 <style>
-:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}*{box-sizing:border-box}body{max-width:44rem;margin:auto;padding:1.25rem}h1{margin:0}h2{font-size:1.2rem}section,form{border:1px solid #888;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.6rem 0}input,button{font:inherit;border:1px solid #888;border-radius:.5rem;padding:.7rem;max-width:100%}input{width:100%}button{cursor:pointer;margin:.5rem .3rem .5rem 0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #008f83;outline-offset:3px}.distance{font-size:2.5rem;font-weight:700;line-height:1.15}.track{height:12px;border:1px solid #888;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#008f83}li{margin:.75rem 0;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}small{display:block}.group h3{font-size:1rem;margin-bottom:0}.group ul{padding-left:1.25rem}#horizon:empty{display:none}button.primary{font-weight:700}
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.5}*{box-sizing:border-box}body{max-width:44rem;margin:auto;padding:1.25rem}h1{margin:0}h2{font-size:1.2rem}section,form{border:1px solid #888;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:block;font-weight:600;margin:.6rem 0}input,button,select,textarea{font:inherit;border:1px solid #888;border-radius:.5rem;padding:.7rem;max-width:100%}input,textarea{width:100%}textarea{min-height:8rem;resize:vertical}select{max-width:100%}.suggestion{border-left:3px solid #008f83;padding-left:.8rem;margin:1rem 0}.suggestion p{margin:.4rem 0}button{cursor:pointer;margin:.5rem .3rem .5rem 0}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #008f83;outline-offset:3px}.distance{font-size:2.5rem;font-weight:700;line-height:1.15}.track{height:12px;border:1px solid #888;border-radius:1rem;overflow:hidden}.fill{height:100%;background:#008f83}li{margin:.75rem 0;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}small{display:block}.group h3{font-size:1rem;margin-bottom:0}.group ul{padding-left:1.25rem}#horizon:empty{display:none}button.primary{font-weight:700}
 </style></head>
 <body><header><h1>OpenChronos</h1><p>Make time visible. Start with the next thing.</p><p id="today"></p></header>
 <main><section><h2>Next responsibility</h2><div id="next"></div><button id="complete-next" hidden>Complete next responsibility</button></section>
+<section aria-labelledby="focus-heading"><h2 id="focus-heading">Your focus plan</h2><label for="focus-limit">How many suggestions?</label><select id="focus-limit"><option value="1">One at a time</option><option value="2">Two</option><option value="3">Three</option></select><div id="focus-plan"></div><small id="focus-note"></small></section>
 <details id="overview"><summary>Upcoming responsibilities (<span id="count">0</span>)</summary><div id="horizon"></div></details>
 <form id="form"><h2>Add a responsibility</h2><label for="name">What needs to happen?</label><input id="name" required maxlength="120" placeholder="Return library book"><label for="date">Due date</label><input type="date" id="date" required><button type="submit" class="primary">Add responsibility</button></form>
 <section><h2>Explore with examples</h2><p>Load fictional responsibilities from three simulated sources. No accounts are connected.</p><button id="demo">Load example data</button><button id="clear-demo">Remove examples</button></section>
+<details><summary>Experimental AI planning (fictional examples only)</summary>
+<p>Try AI-assisted planning manually. OpenChronos does not send anything to an AI service. Generate a prompt, review it, and optionally copy it into an AI assistant. Paste the JSON response here for review. Suggestions are not verified for correctness and never change your responsibilities automatically.</p>
+<button id="make-prompt" type="button">Generate example prompt</button>
+<label for="ai-prompt">Fictional prompt to copy</label><textarea id="ai-prompt" readonly></textarea>
+<label for="ai-response">Paste AI JSON response</label><textarea id="ai-response" maxlength="12000"></textarea>
+<button id="review-ai" type="button">Review suggestions</button>
+<p id="ai-status" role="status"></p><div id="ai-plan"></div>
+</details>
 <details><summary>Completed responsibilities</summary><ul id="archive"></ul></details>
-<p id="status" role="status"></p><p><small>Experimental prototype. Browser storage is not encrypted and may be cleared. Use fictional data only. No AI service or external account is connected. Not a medical tool.</small></p></main>
+<p id="status" role="status"></p><p><small>Experimental prototype. Browser storage is not encrypted and may be cleared. Use fictional data only. No AI service or external account is connected. The optional AI experiment uses only manually exchanged fictional examples. Not a medical tool.</small></p></main>
 <script src="src/engine.js"></script>
+<script src="src/planner.js"></script>
 <script>
 "use strict";
-const E=window.OpenChronosEngine,$=id=>document.getElementById(id),key="openchronos.records.v2";
-let records=[];
+const E=window.OpenChronosEngine,P=window.OpenChronosPlanner,$=id=>document.getElementById(id),key="openchronos.records.v2";
+let records=[],promptContext=null,promptLimit=1,lastRenderedDate="";
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function report(s){$("status").textContent=s}
 function save(){try{localStorage.setItem(key,JSON.stringify(records));return true}catch{return false}}
@@ -26,9 +36,25 @@ try{const stored=localStorage.getItem(key);if(stored!==null){records=validRecord
 const names={overdue:"Overdue",today:"Today",next7:"Next 7 days",next30:"8–30 days",later:"Later"};
 function change(id,status){records=records.map(r=>r.id===id?{...r,status}:r);render();reportSaved(status==="completed"?"Responsibility completed.":"Responsibility restored.");$("overview").querySelector("summary").focus()}
 function item(r,completed){const li=node("li",r.title);li.append(node("small",(completed?r.dueDate:E.distanceLabel(r.days)+" · "+r.dueDate)+" · "+r.source));const b=node("button",completed?"Restore":"Complete");b.type="button";b.setAttribute("aria-label",(completed?"Restore ":"Complete ")+r.title);b.onclick=()=>change(r.id,completed?"pending":"completed");li.append(b);return li}
+function displaySuggestions(target,suggestions){
+ const panel=$(target);panel.replaceChildren();
+ if(!suggestions.length){panel.append(node("p","No suggestions to review."));return}
+ for(const s of suggestions){
+  const card=node("article","","suggestion");
+  card.append(node("strong",s.title),node("small",s.dueDate+" · "+s.source),node("p",s.step),node("small",s.reason));panel.append(card)
+ }
+}
+function focusLimit(){return Number($("focus-limit").value)}
+function renderPlan(groups){
+ const plan=P.localPlan(groups,focusLimit());displaySuggestions("focus-plan",plan.suggestions);
+ $("focus-note").textContent=plan.notice+(plan.remaining?" "+plan.remaining+" other responsibilities remain in the overview.":"");
+ if(promptContext&&JSON.stringify(P.demoContext(groups))!==JSON.stringify(promptContext)){
+  promptContext=null;$("ai-prompt").value="";$("ai-response").value="";$("ai-plan").replaceChildren();$("ai-status").textContent="Example records changed. Generate a new prompt before reviewing suggestions.";
+ }
+}
 function render(){
  $("today").textContent=new Date().toLocaleDateString(undefined,{dateStyle:"full"});
- const groups=E.group(records),pending=Object.values(groups).flat();
+ const groups=E.group(records),pending=Object.values(groups).flat();lastRenderedDate=E.localDate();renderPlan(groups);
  $("count").textContent=pending.length;$("next").replaceChildren();$("horizon").replaceChildren();$("archive").replaceChildren();$("complete-next").hidden=!pending.length;
  if(pending.length){const t=pending[0],track=node("div","","track"),fill=node("div","","fill");track.setAttribute("aria-hidden","true");fill.style.width=(E.urgency(t.days)*100)+"%";track.append(fill);$("next").append(node("div",E.distanceLabel(t.days),"distance"),node("p",t.title),node("small",t.dueDate+" · "+t.source),track,node("small","A fuller bar means a closer deadline within 30 days."));$("complete-next").onclick=()=>change(t.id,"completed")}
  else $("next").append(node("p","Nothing scheduled. Add one responsibility or try examples."));
@@ -40,5 +66,21 @@ $("date").value=E.localDate();
 $("form").onsubmit=e=>{e.preventDefault();try{const id=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);records=E.merge([...records,{title:$("name").value,dueDate:$("date").value,source:"manual",sourceId:id}]);$("name").value="";render();reportSaved("Responsibility added.");$("name").focus()}catch{report("Enter a valid name and date.")}};
 $("demo").onclick=()=>{const demo=[{title:"Return a library book",source:"example-reminder",sourceId:"1",dueDate:relativeDate(0)},{title:"Prepare for a fictional appointment",source:"example-calendar",sourceId:"2",dueDate:relativeDate(3)},{title:"Review a fictional document",source:"example-document",sourceId:"3",dueDate:relativeDate(12)}];try{const ids=new Set(records.map(r=>r.id));records=E.merge([...records,...demo.filter(r=>!ids.has(E.normalize(r).id))]);render();reportSaved("Example data loaded. No external source was accessed.")}catch{report("Could not load example data.")}};
 $("clear-demo").onclick=()=>{records=records.filter(r=>!["example-reminder","example-calendar","example-document"].includes(r.source));render();reportSaved("Example data removed.")};
-render();window.addEventListener("focus",render);setInterval(render,60000);
+$("focus-limit").onchange=()=>renderPlan(E.group(records));
+$("make-prompt").onclick=()=>{
+ try{
+  const context=P.demoContext(E.group(records)),limit=focusLimit();
+  const prompt=P.makePrompt(context,limit);
+  promptContext=context;promptLimit=limit;$("ai-prompt").value=prompt;$("ai-response").value="";$("ai-plan").replaceChildren();$("ai-status").textContent="Prompt ready. Review it before copying. Only fictional example records are included.";
+ }catch(e){promptContext=null;$("ai-prompt").value="";$("ai-plan").replaceChildren();$("ai-status").textContent=e.message}
+};
+$("review-ai").onclick=()=>{
+ try{
+  if(!promptContext)throw new Error("Generate a fictional prompt first.");
+  if(JSON.stringify(P.demoContext(E.group(records)))!==JSON.stringify(promptContext))throw new Error("Example records changed. Generate a new prompt.");
+  const suggestions=P.validateResponse($("ai-response").value,promptContext,promptLimit);
+  displaySuggestions("ai-plan",suggestions);$("ai-status").textContent="Suggestions matched to example records. Review the AI-generated text; it may be inaccurate. No records changed.";
+ }catch(e){$("ai-plan").replaceChildren();$("ai-status").textContent=e.message}
+};
+render();function refreshDate(){if(E.localDate()!==lastRenderedDate)render()}window.addEventListener("focus",refreshDate);setInterval(refreshDate,60000);
 </script></body></html>
