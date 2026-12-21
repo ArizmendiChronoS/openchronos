@@ -2,6 +2,8 @@
 
 **Give people their time back.**
 
+[OpenChronos website](https://thehumanlogos.com/) · [Six-phase research overview](https://thehumanlogos.com/research/)
+
 [Executive support research preview](https://arizmendichronos.github.io/openchronos/research-preview.html) | [Original time visualization experiment](https://arizmendichronos.github.io/openchronos/) | [Architecture](docs/executive-support.md) | [Research foundation](docs/research-foundation.md) | [Roadmap](ROADMAP.md) | [Contributing](CONTRIBUTING.md)
 
 OpenChronos is an open-source research initiative exploring external executive-function support. Its purpose is to reduce the cognitive and administrative work of managing everyday responsibilities while preserving human authority and choice.
