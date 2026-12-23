@@ -1,12 +1,90 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenChronos — research preview</title>
-<style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.6;--ink:#1b302d;--panel:#fff;--bg:#f6f5f1;--muted:#536763;--accent:#245c51;--border:#cdd8d3}@media(prefers-color-scheme:dark){:root{--ink:#eef8f5;--panel:#1d302c;--bg:#14231f;--muted:#c0d0c9;--accent:#9ee1d0;--border:#6a847a}}*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}h1{font-size:2.5rem;letter-spacing:-.06em;margin:0}h2{font-size:1.55rem;line-height:1.25}p{margin:.7rem 0}.tag{color:var(--muted);font-size:.85rem}nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0}button{font:inherit;min-height:44px;padding:.65rem 1rem;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:.65rem;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--accent);color:var(--bg);font-weight:650}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}section{border:1px solid var(--border);background:var(--panel);border-radius:1rem;padding:1.25rem;margin:1rem 0}a{color:var(--accent)}.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}details{margin-top:1rem}summary{cursor:pointer;min-height:44px}footer{color:var(--muted);font-size:.9rem;margin-top:2rem}</style></head>
+<style>:root{color-scheme:light dark;font-family:system-ui,sans-serif;line-height:1.6;--ink:#1b302d;--panel:#fff;--bg:#f6f5f1;--muted:#536763;--accent:#245c51;--border:#cdd8d3}@media(prefers-color-scheme:dark){:root{--ink:#eef8f5;--panel:#1d302c;--bg:#14231f;--muted:#c0d0c9;--accent:#9ee1d0;--border:#6a847a}}*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);max-width:42rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}h1{font-size:2.5rem;letter-spacing:-.06em;margin:0}h2{font-size:1.55rem;line-height:1.25}p{margin:.7rem 0}.tag{color:var(--muted);font-size:.85rem}nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.5rem 0}button{font:inherit;min-height:44px;padding:.65rem 1rem;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:.65rem;cursor:pointer}button[aria-pressed=true],button.primary{background:var(--accent);color:var(--bg);font-weight:650}button:focus-visible,a:focus-visible,h3:focus-visible{outline:3px solid var(--accent);outline-offset:3px}section{border:1px solid var(--border);background:var(--panel);border-radius:1rem;padding:1.25rem;margin:1rem 0}a{color:var(--accent)}.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}details{margin-top:1rem}summary{cursor:pointer;min-height:44px}footer{color:var(--muted);font-size:.9rem;margin-top:2rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style></head>
 <body><header><p class="tag">OPEN-SOURCE RESEARCH PREVIEW · FICTIONAL DATA</p><h1>openchronos.</h1><h2>Give people their time back.</h2><p>Prepared decisions, optional review and useful discoveries. You remain in control.</p></header>
-<nav aria-label="Executive functions"><button data-mode="decide" aria-pressed="true">Decide</button><button data-mode="review" aria-pressed="false">Review</button><button data-mode="explore" aria-pressed="false">Explore</button></nav><main id="content" aria-live="polite"></main>
+<nav aria-label="Executive functions"><button data-mode="decide" aria-pressed="true">Decide</button><button data-mode="review" aria-pressed="false">Review</button><button data-mode="explore" aria-pressed="false">Explore</button></nav><main id="content"></main>
+<p id="preview-status" class="sr-only" role="status"></p>
 <footer><p>Scripted simulation only. No AI calls, personal accounts or external actions. No clinical or accessibility validation is claimed.</p><a href="index.html">Original time visualization experiment</a> · <a href="https://github.com/ArizmendiChronoS/openchronos">Source and research documentation</a></footer>
 <script>
 "use strict";
 const examples={decide:{heading:"One decision needs your attention.",context:"The fictional community studio needs to confirm return hours for borrowed equipment before January 8.",action:"Send a prepared reply",destination:"Fictional community studio (simulation only)",body:"Hello, could you confirm the return hours for stand ST-8 before January 8? Thank you.",alternative:"Hello, when can I return ST-8? Thank you.",source:"Fictional message: Please return stand ST-8 by January 8; return hours are unconfirmed.",result:"Simulated reply recorded. The equipment return remains open."},review:{heading:"An optional correspondence review.",context:"A fictional newsletter contains no requested action.",action:"Archive newsletter",destination:"Fictional inbox",body:"Archive the newsletter. Keep it available for later retrieval.",alternative:"Leave the newsletter in the inbox and dismiss this review.",source:"Fictional newsletter: community news; no reply requested.",result:"Simulated inbox action recorded."},explore:{heading:"An optional opportunity.",context:"The library offers free photo scanning, which matches a fictional goal to preserve family photos.",action:"Send a prepared inquiry",destination:"Fictional library (simulation only)",body:"Hello, could you confirm the staffed photo-scanning hours and whether an appointment is needed?",alternative:"Keep the idea in mind without contacting the library.",source:"Fictional goal: digitize family photos. Fictional newsletter: members can use the photo scanner at no charge.",result:"Simulated action recorded. Availability has not been confirmed."}};
-let mode="decide";const states={decide:{revised:false,status:"ready"},review:{revised:false,status:"ready"},explore:{revised:false,status:"ready"}};
-const root=document.querySelector("#content");function el(tag,value,parent=root){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n}function button(label,fn,parent,primary=false){const b=el("button",label,parent);b.type="button";if(primary)b.className="primary";b.addEventListener("click",fn);return b}function draw(){root.replaceChildren();const x=examples[mode],s=states[mode];const panel=document.createElement("section");root.append(panel);el("p",mode==="decide"?"Necessary decision":"Optional · no action required",panel).className="tag";el("h2",x.heading,panel);el("p",x.context,panel);if(s.status!=="ready"){el("h3",s.status==="rejected"?"Dismissed":x.result,panel);button("Reset example",()=>{states[mode]={revised:false,status:"ready"};draw()},panel);return}el("h3",s.revised?"Alternative prepared":x.action,panel);el("p",x.destination,panel).className="tag";el("p",s.revised?x.alternative:x.body,panel);const d=document.createElement("details");panel.append(d);el("summary","View original source",d);el("p",x.source,d);const a=document.createElement("div");a.className="actions";panel.append(a);button("Execute simulation",()=>{s.status="executed";draw()},a,true);button("Reject",()=>{s.status="rejected";draw()},a);button("Revise",()=>{s.revised=!s.revised;draw()},a)}document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));draw()}));draw();
+let mode = "decide";
+const initialState = () => ({revised: false, status: "ready"});
+const states = {decide: initialState(), review: initialState(), explore: initialState()};
+const content = document.querySelector("#content");
+const announcement = document.querySelector("#preview-status");
+const modeButtons = document.querySelectorAll("[data-mode]");
+
+function element(tag, text, parent) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+function button(label, action, parent) {
+  const control = element("button", label, parent);
+  control.type = "button";
+  control.addEventListener("click", action);
+  return control;
+}
+
+function draw({focus, sourceOpen = false} = {}) {
+  const example = examples[mode];
+  const state = states[mode];
+  const panel = document.createElement("section");
+  content.replaceChildren(panel);
+  element("p", mode === "decide" ? "Necessary decision" : "Optional · no action required", panel).className = "tag";
+  element("h2", example.heading, panel);
+  element("p", example.context, panel);
+
+  if (state.status !== "ready") {
+    const result = element("h3", state.status === "rejected" ? "Dismissed" : example.result, panel);
+    result.tabIndex = -1;
+    button("Reset example", () => {
+      states[mode] = initialState();
+      draw({focus: "proposal"});
+    }, panel);
+    if (focus === "result") result.focus();
+    return;
+  }
+
+  const proposal = element("h3", state.revised ? "Alternative prepared" : example.action, panel);
+  proposal.tabIndex = -1;
+  element("p", example.destination, panel).className = "tag";
+  element("p", state.revised ? example.alternative : example.body, panel);
+  const source = element("details", "", panel);
+  source.open = sourceOpen;
+  element("summary", "View original source", source);
+  element("p", example.source, source);
+
+  const actions = element("div", "", panel);
+  actions.className = "actions";
+  function resolve(status) {
+    state.status = status;
+    announcement.textContent = "";
+    draw({focus: "result"});
+  }
+
+  button("Execute simulation", () => resolve("executed"), actions).className = "primary";
+  button("Reject", () => resolve("rejected"), actions);
+  const revise = button(state.revised ? "Restore original" : "Revise", () => {
+    state.revised = !state.revised;
+    draw({focus: "revise", sourceOpen: source.open});
+    announcement.textContent = state.revised ? "Alternative prepared." : "Original proposal restored.";
+  }, actions);
+
+  if (focus === "revise") revise.focus();
+  if (focus === "proposal") proposal.focus();
+}
+
+for (const button of modeButtons) {
+  button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    for (const other of modeButtons) other.setAttribute("aria-pressed", String(other === button));
+    draw();
+    announcement.textContent = examples[mode].heading;
+  });
+}
+draw();
 </script></body></html>
