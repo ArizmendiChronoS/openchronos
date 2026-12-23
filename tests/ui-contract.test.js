@@ -20,7 +20,8 @@ function boot(initial={}){
  for(const match of html.matchAll(/\bid="([^"]+)"/g))elements.set(match[1],new Element());
  elements.get("focus-limit").value="1";elements.get("view-mode").value="linear";
  const window={OpenChronosEngine:require("../src/engine.js"),OpenChronosPlanner:require("../src/planner.js"),OpenChronosViews:require("../src/views.js"),OpenChronosImports:require("../src/imports.js"),addEventListener(){}};
- const context={window,document:{getElementById:id=>elements.get(id)??null,createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setInterval(){},crypto:{randomUUID:()=>"manual-unique"}};
+ // Required modules use this realm; share Date so instanceof checks match a browser.
+ const context={Date,window,document:{getElementById:id=>elements.get(id)??null,createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},setInterval(){},crypto:{randomUUID:()=>"manual-unique"}};
  vm.runInNewContext(scripts[0][1],context,{filename:"index-inline.js"});
  return {get:id=>elements.get(id),storage};
 }

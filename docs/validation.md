@@ -4,8 +4,9 @@ Use fictional data only; do not share personal information, screenshots containi
 
 ## Automated checks
 
-Run the dependency-free suites on a supported Node.js version (Node 22 or newer recommended):
+Run all dependency-free suites with `node scripts/test.cjs` (Node 22 or newer). GitHub Actions runs the same command on Node 22 and 24. No dependency install, credentials or live API calls are required. Individual suites:
 
+- `node tests/action-ledger.test.js`
 - `node tests/engine.test.js`
 - `node tests/planner.test.js`
 - `node tests/views-imports.test.js`
